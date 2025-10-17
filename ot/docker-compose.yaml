@@ -1,0 +1,31 @@
+version: "3.8"
+services:
+
+  # Collector
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: ["--config=/conf/otel-collector-config.yaml"]
+    volumes:
+      - ./collector-config.yaml:/conf/otel-collector-config.yaml
+    ports:
+      - "9464:9464"
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - jaeger-all-in-one
+    mem_limit: 1g
+    memswap_limit: 2g
+    environment:
+      - NO_PROXY=localhost,127.0.0.1,jaeger-all-in-one,jaeger-all-in-one:4317
+
+  # Jaeger
+  jaeger-all-in-one:
+    image: jaegertracing/all-in-one:latest
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+      - "14250"
+    mem_limit: 1g
+    memswap_limit: 2g
+
+
